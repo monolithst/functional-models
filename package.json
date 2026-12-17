@@ -1,6 +1,6 @@
 {
   "name": "functional-models",
-  "version": "3.12.1",
+  "version": "3.12.2",
   "description": "Functional models is ooey gooey framework for building and using awesome models EVERYWHERE.",
   "type": "module",
   "main": "index.js",
@@ -100,9 +100,11 @@
     "zod": "^4.1.11"
   },
   "overrides": {
+    "brace-expansion@1": "^1.1.22",
+    "deepmerge-ts": "^8.0.2",
     "diff": "^8.0.3",
-    "serialize-javascript": "^7.0.5",
     "lodash": "^4.18.1",
+    "serialize-javascript": "^7.0.5",
     "tmp": "^0.2.7"
   }
 }
