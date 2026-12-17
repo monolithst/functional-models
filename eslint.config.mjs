@@ -241,6 +241,17 @@ export default [
     },
   },
   {
+    files: ['**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      parserOptions: {
+        project: false,
+        projectService: false,
+      },
+    },
+  },
+  {
     files: ['./src/*.js', './*.js'],
     languageOptions: {
       parser: parser,
