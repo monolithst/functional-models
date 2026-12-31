@@ -1,6 +1,7 @@
 import { assert } from 'chai'
 import sinon from 'sinon'
 import {
+  getRandomValues,
   loweredTitleCase,
   toTitleCase,
   isPromise,
@@ -9,6 +10,77 @@ import {
 } from '../../src/utils'
 
 describe('/src/utils.ts', () => {
+  describe('#getRandomValues()', () => {
+    it('should return a Uint8Array in node when window is undefined', () => {
+      const actual = getRandomValues()
+      assert.instanceOf(actual, Uint8Array)
+      assert.equal(actual.length, 1)
+    })
+    it('should use window.crypto.getRandomValues when window.crypto is defined', () => {
+      const expected = new Uint8Array([42])
+      const getRandomValuesStub = sinon.stub().returns(expected)
+      const originalDescriptor = Object.getOwnPropertyDescriptor(
+        globalThis,
+        'window'
+      )
+      Object.defineProperty(globalThis, 'window', {
+        value: { crypto: { getRandomValues: getRandomValuesStub } },
+        configurable: true,
+        writable: true,
+      })
+      const actual = getRandomValues()
+      if (originalDescriptor) {
+        Object.defineProperty(globalThis, 'window', originalDescriptor)
+      } else {
+        // @ts-ignore
+        delete globalThis.window
+      }
+      assert.equal(actual, expected)
+      sinon.assert.calledOnce(getRandomValuesStub)
+    })
+    it('should use window.msCrypto.getRandomValues when window.crypto is absent and window.msCrypto is defined', () => {
+      const expected = new Uint8Array([7])
+      const getRandomValuesStub = sinon.stub().returns(expected)
+      const originalDescriptor = Object.getOwnPropertyDescriptor(
+        globalThis,
+        'window'
+      )
+      Object.defineProperty(globalThis, 'window', {
+        value: { msCrypto: { getRandomValues: getRandomValuesStub } },
+        configurable: true,
+        writable: true,
+      })
+      const actual = getRandomValues()
+      if (originalDescriptor) {
+        Object.defineProperty(globalThis, 'window', originalDescriptor)
+      } else {
+        // @ts-ignore
+        delete globalThis.window
+      }
+      assert.equal(actual, expected)
+      sinon.assert.calledOnce(getRandomValuesStub)
+    })
+    it('should fall back to get-random-values when window has neither crypto nor msCrypto', () => {
+      const originalDescriptor = Object.getOwnPropertyDescriptor(
+        globalThis,
+        'window'
+      )
+      Object.defineProperty(globalThis, 'window', {
+        value: {},
+        configurable: true,
+        writable: true,
+      })
+      const actual = getRandomValues()
+      if (originalDescriptor) {
+        Object.defineProperty(globalThis, 'window', originalDescriptor)
+      } else {
+        // @ts-ignore
+        delete globalThis.window
+      }
+      assert.instanceOf(actual, Uint8Array)
+      assert.equal(actual.length, 1)
+    })
+  })
   describe('#memoizeAsync()', () => {
     it('should only call the method passed in once even after two calls', async () => {
       const method = sinon.stub().returns('hello-world')

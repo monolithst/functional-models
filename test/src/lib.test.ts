@@ -1,7 +1,10 @@
 import { assert } from 'chai'
+import sinon from 'sinon'
 import {
+  addZodDescription,
   buildValidEndpoint,
   isModelInstance,
+  parseModelName,
   populateApiInformation,
   createZodForProperty,
 } from '../../src/lib'
@@ -196,6 +199,98 @@ describe('/src/lib.ts', () => {
         },
       }
       assert.deepEqual(actual, expected)
+    })
+    it('should create ApiInfo with generated endpoints when using onlyPublish without rest overrides', () => {
+      const actual = populateApiInformation(
+        'PluralNames',
+        '@package/namespace',
+        {
+          onlyPublish: [ApiMethod.retrieve],
+        }
+      )
+      const expected: ApiInfo = {
+        onlyPublish: [ApiMethod.retrieve],
+        noPublish: false,
+        createOnlyOne: false,
+        rest: {
+          create: {
+            endpoint: 'NULL',
+            method: 'head',
+            security: {},
+          },
+          retrieve: {
+            endpoint: '/package-namespace/plural-names/:id',
+            method: 'get',
+            security: {},
+          },
+          update: {
+            endpoint: 'NULL',
+            method: 'head',
+            security: {},
+          },
+          delete: {
+            endpoint: 'NULL',
+            method: 'head',
+            security: {},
+          },
+          search: {
+            endpoint: 'NULL',
+            method: 'head',
+            security: {},
+          },
+        },
+      }
+      assert.deepEqual(actual, expected)
+    })
+  })
+  describe('#parseModelName()', () => {
+    it('should split a simple namespace and pluralName', () => {
+      const actual = parseModelName('namespace/PluralNames')
+      const expected = { namespace: 'namespace', pluralName: 'PluralNames' }
+      assert.deepEqual(actual, expected)
+    })
+    it('should preserve slashes in scoped namespaces', () => {
+      const actual = parseModelName('@scope/namespace/PluralNames')
+      const expected = {
+        namespace: '@scope/namespace',
+        pluralName: 'PluralNames',
+      }
+      assert.deepEqual(actual, expected)
+    })
+  })
+  describe('#addZodDescription()', () => {
+    it('should return schema unchanged when description is omitted', () => {
+      const input = z.string()
+      const actual = addZodDescription(input)
+      assert.equal(actual, input)
+    })
+    it('should call openapi when available on the schema', () => {
+      const expected = { tagged: true }
+      const openapi = sinon.stub().returns(expected)
+      const input = { openapi }
+      const actual = addZodDescription(input, 'OpenAPI description')
+      assert.equal(actual, expected)
+      sinon.assert.calledOnceWithExactly(openapi, {
+        description: 'OpenAPI description',
+      })
+    })
+    it('should call meta when openapi is not available and meta exists', () => {
+      const expected = { tagged: true }
+      const meta = sinon.stub().returns(expected)
+      const input = { meta }
+      const actual = addZodDescription(input, 'Meta description')
+      assert.equal(actual, expected)
+      sinon.assert.calledOnceWithExactly(meta, {
+        description: 'Meta description',
+      })
+    })
+    it('should fall back to describe when neither openapi nor meta exist', () => {
+      const expected = { tagged: true }
+      const describe = sinon.stub().returns(expected)
+      const input = { describe }
+      const actual = addZodDescription(input, 'Describe fallback')
+      assert.equal(actual, expected)
+      sinon.assert.calledOnceWithExactly(describe, 'Describe fallback')
     })
   })
   describe('#buildValidEndpoint', () => {

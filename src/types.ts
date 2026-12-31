@@ -10,39 +10,39 @@ export type XOR<T, U> = T | U extends object
 /**
  * A function that returns the value, or just the value
  */
-type MaybeFunction<T> = T | (() => T)
+export type MaybeFunction<T> = T | (() => T)
 
 /**
  * The data or a promise that returns the data
  */
-type MaybePromise<T> = T | Promise<T>
+export type MaybePromise<T> = T | Promise<T>
 
 /**
  * The value or null
  */
-type Nullable<T> = T | null
+export type Nullable<T> = T | null
 
 /**
  * The value, or undefined
  */
-type Maybe<T> = T | undefined
+export type Maybe<T> = T | undefined
 
 /**
  * The value or an array of the types of value
  */
-type Arrayable<T> = T | readonly T[]
+export type Arrayable<T> = T | readonly T[]
 
 /**
  * A JSON compliant object.
  */
-type JsonObj = Readonly<{
+export type JsonObj = Readonly<{
   [s: string]: JsonAble | null | undefined
 }>
 
 /**
  * A description of valid json values.
  */
-type JsonAble =
+export type JsonAble =
   | Arrayable<JsonObj>
   | readonly (number | string | boolean)[]
   | readonly JsonAble[]
@@ -55,14 +55,14 @@ type JsonAble =
 /**
  * This is a fully Json compliant version of a DataDescription
  */
-type JsonifiedData<T extends DataDescription> = {
+export type JsonifiedData<T extends DataDescription> = {
   readonly [P in keyof T]: JsonAble
 }
 
 /**
  * Removes promises from every property of an object.
  */
-type RemovePromises<T extends object> = {
+export type RemovePromises<T extends object> = {
   // @ts-ignore
   [K in keyof T as T[K] extends Promise<any> ? K : never]: Awaited<T[K]>
 } & {
@@ -72,12 +72,12 @@ type RemovePromises<T extends object> = {
 /**
  * The types that are allowed in a choice.
  */
-type ChoiceTypes = null | string | number | boolean
+export type ChoiceTypes = null | string | number | boolean
 
 /**
  * A Model Reference that is only string|number|undefined|null
  */
-type FlattenModelReferences<TData extends DataDescription> = {
+export type FlattenModelReferences<TData extends DataDescription> = {
   [
     K in keyof TData as TData[K] extends ModelInstance<any> ? never : K
   ]: TData[K]
@@ -91,7 +91,7 @@ type FlattenModelReferences<TData extends DataDescription> = {
  * The result of a "toObj()" call. See {@link ModelInstance.toObj}
  * This is guaranteed to be JSON compliant.
  */
-type ToObjectResult<TData extends DataDescription> = RemovePromises<
+export type ToObjectResult<TData extends DataDescription> = RemovePromises<
   FlattenModelReferences<TData>
 >
 
@@ -99,14 +99,14 @@ type ToObjectResult<TData extends DataDescription> = RemovePromises<
  * A function that will provide a JSON compliant representation of the data.
  * Useful for saving in a database, or sending out over a network.
  */
-type ToObjectFunction<TData extends DataDescription> = <
+export type ToObjectFunction<TData extends DataDescription> = <
   R extends TData | JsonifiedData<TData> = JsonifiedData<TData>,
 >() => Promise<ToObjectResult<R>>
 
 /**
  * Getter functions that provide access to the value of a property of an instance.
  */
-type PropertyGetters<TData extends DataDescription> = {
+export type PropertyGetters<TData extends DataDescription> = {
   readonly [PropertyKey in keyof Required<TData>]: () => TData[PropertyKey]
 }
 
@@ -114,7 +114,7 @@ type PropertyGetters<TData extends DataDescription> = {
  * The most basic description of data supported by this framework.
  * This includes all of JSON and additional functionality for referenced models.
  */
-type DataDescription = Readonly<{
+export type DataDescription = Readonly<{
   [s: string]:
     | Promise<PrimaryKeyType>
     | Arrayable<number>
@@ -136,7 +136,7 @@ export type CanBeNullableType<T extends DataValue> = XOR<
 /**
  * These are the allowable types for setting a property of data to.
  */
-type DataValue = MaybePromise<
+export type DataValue = MaybePromise<
   | Arrayable<JsonAble>
   | (() => DataValue) // A lazy function that provides a value.
   | Arrayable<null>
@@ -148,22 +148,22 @@ type DataValue = MaybePromise<
 /**
  * Additional context to a validation. Sometimes there are other validation information needed than what can be provided within a model itself.
  */
-type ValidatorContext = Readonly<Record<string, any>>
+export type ValidatorContext = Readonly<Record<string, any>>
 
 /**
  * A collection of errors for a property or model.
  */
-type ValidationErrors = readonly string[]
+export type ValidationErrors = readonly string[]
 
 /**
  * The response to a validation attempt of a model at the lowest level. Something is bad (a string), or its good (undefined)
  */
-type ComponentValidationErrorResponse = string | undefined
+export type ComponentValidationErrorResponse = string | undefined
 
 /**
  * The errors across an entire model. Contains both overall errors, as well as individualized property errors.
  */
-type ModelErrors<TData extends DataDescription> = {
+export type ModelErrors<TData extends DataDescription> = {
   readonly [Property in keyof Partial<TData>]: ValidationErrors
 } & Readonly<{ overall?: ValidationErrors }>
 
@@ -174,7 +174,7 @@ type ModelErrors<TData extends DataDescription> = {
  * @param instanceData - An already JSONified version of the model. This is a convenience so toObj() does not need to be called so frequently.
  * @param context - Additional outside context to help with validation. (Most cases this is unused)
  */
-type PropertyValidatorComponentTypeAdvanced<
+export type PropertyValidatorComponentTypeAdvanced<
   TValue,
   TData extends DataDescription,
   TModelExtensions extends object = object,
@@ -189,7 +189,7 @@ type PropertyValidatorComponentTypeAdvanced<
 /**
  * A Property Validator that does not use Promises
  */
-type PropertyValidatorComponentSync<
+export type PropertyValidatorComponentSync<
   TData extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -204,9 +204,9 @@ type PropertyValidatorComponentSync<
  * A simple property validator that just looks at the value.
  * @param value - A single value to validate
  */
-type ValuePropertyValidatorComponent<TValue extends Arrayable<DataValue>> = (
-  value: TValue
-) => ComponentValidationErrorResponse
+export type ValuePropertyValidatorComponent<
+  TValue extends Arrayable<DataValue>,
+> = (value: TValue) => ComponentValidationErrorResponse
 
 /**
  * A property validator that returns a promise.
@@ -215,7 +215,7 @@ type ValuePropertyValidatorComponent<TValue extends Arrayable<DataValue>> = (
  * @param instanceData - The jsonified version of the data
  * @param context - Additional context to validate against.
  */
-type PropertyValidatorComponentAsync<
+export type PropertyValidatorComponentAsync<
   TData extends DataDescription,
   TModelExtensions extends object,
   TModelInstanceExtensions extends object,
@@ -229,7 +229,7 @@ type PropertyValidatorComponentAsync<
 /**
  * A property validator that is either Sync or Async.
  */
-type PropertyValidatorComponent<
+export type PropertyValidatorComponent<
   TData extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -251,7 +251,7 @@ type PropertyValidatorComponent<
  * @param instanceData - The instance data to compare
  * @param context - Additional context for validating.
  */
-type PropertyValidator<TData extends DataDescription> = (
+export type PropertyValidator<TData extends DataDescription> = (
   model: ModelType<TData>,
   instanceData: ToObjectResult<TData>,
   context: ValidatorContext
@@ -263,7 +263,7 @@ type PropertyValidator<TData extends DataDescription> = (
  * @param instanceData - The JSONified version of the model.
  * @param context - Additional context to assist with validating.
  */
-type ModelValidatorComponent<
+export type ModelValidatorComponent<
   TData extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -278,7 +278,7 @@ type ModelValidatorComponent<
  * Depending on what the property is, it'll either be a primitive value
  * or it'll be a referenced model.
  */
-type ValueGetter<
+export type ValueGetter<
   /**
    * The type of value
    */
@@ -303,7 +303,7 @@ type ValueGetter<
  * An instance of a property. This is used to describe a property in depth as well as provide functionality like validating values.
  * @interface
  */
-type PropertyInstance<
+export type PropertyInstance<
   /**
    * The type of value that the property represents.
    */
@@ -379,7 +379,7 @@ type PropertyInstance<
 /**
  * A list of properties that make up a model.
  */
-type PropertiesList<TData extends DataDescription> = {
+export type PropertiesList<TData extends DataDescription> = {
   readonly [
     P in keyof TData as TData[P] extends Arrayable<DataValue> ? P : never
   ]: PropertyInstance<any>
@@ -389,7 +389,7 @@ type PropertiesList<TData extends DataDescription> = {
  * An extends a Property to add additional functions helpful for dealing with
  * referenced models.
  */
-interface ModelReferencePropertyInstance<
+export interface ModelReferencePropertyInstance<
   TData extends DataDescription,
   TProperty extends Arrayable<DataValue>,
   TModelExtensions extends object = object,
@@ -422,7 +422,7 @@ interface ModelReferencePropertyInstance<
  * This is a basic implementation of a "foreign key".
  * The value of this property can be either a key type (string|number), or a model instance, or the model data itself. It depends on the ModelInstanceFetcher.
  */
-type ModelReferenceType<
+export type ModelReferenceType<
   TData extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -437,7 +437,7 @@ type ModelReferenceType<
  * Common property validator choices.
  * @interface
  */
-type CommonValidators = Readonly<{
+export type CommonValidators = Readonly<{
   /**
    * Is this property required?
    */
@@ -468,94 +468,95 @@ type CommonValidators = Readonly<{
  * Standard configuration options for properties.
  * @interface
  */
-type PropertyConfigOptions<TValue extends Arrayable<DataValue>> = Readonly<
-  Partial<{
-    /**
-     * A type override to override the property type of a property.
-     */
-    typeOverride: PropertyType | string
-    /**
-     * A default value if one is never given.
-     */
-    defaultValue: TValue
-    /**
-     * Determines if this value needs to go through denormalization.
-     */
-    isDenormalized: boolean
-    /**
-     * The value of the property (if provided)
-     */
-    value: TValue
-    /**
-     * Possible limiting choices of what the property can be.
-     */
-    choices: readonly ChoiceTypes[]
-    /**
-     * A lazy loading method, which will only run when the value is actually retrieved.
-     * IMPORTANT: Do not include promises as part of this because they are not thread safe.
-     * @param value - The current value
-     * @param modelData - The models current data
-     */
-    lazyLoadMethod: <TData extends DataDescription>(
-      value: TValue,
-      modelData: CreateParams<TData>
-    ) => TValue
-    /**
-     * A thread safe (Atomic) version of lazyLoadMethod. Use this for all lazy loadings that requires Promises.
-     * @param value - The current value
-     * @param modelData - The models current data.
-     */
-    lazyLoadMethodAtomic: <TData extends DataDescription>(
-      value: TValue,
-      modelData: CreateParams<TData>
-    ) => Promise<TValue>
-    /**
-     * An optional function that can select a "part" of the value to return.
-     * @param instanceValue
-     */
-    valueSelector: (instanceValue: MaybePromise<TValue>) => TValue
-    /**
-     * Additional validators for the property.
-     */
-    validators: readonly PropertyValidatorComponent<any>[]
-    /**
-     * An optional zod schema for this property. If provided, it will be used as an
-     * override for the generated schema.
-     */
-    zod?: ZodType<any>
-    /**
-     * A short human readable description of the property for documentation.
-     */
-    description?: string
-    /**
-     * The maximum length of the value. (Drives validation)
-     */
-    maxLength: number
-    /**
-     * The minimum length of the value. (Drives validation)
-     */
-    minLength: number
-    /**
-     * The maximum size of the value. (Drives validation)
-     */
-    maxValue: number
-    /**
-     * The minimum size of the value. (Drives validation)
-     */
-    minValue: number
-    /**
-     * If the value should be created automatically. Used in date creation.
-     */
-    autoNow: boolean
-    /**
-     * If you are using ModelReferences, this is required.
-     * A fetcher used for getting model references.
-     * This configuration item is used within the {@link AdvancedModelReferenceProperty} and any other property
-     * that is lazy loading (atomically) models.
-     */
-    fetcher: ModelInstanceFetcher
-  }>
->
+export type PropertyConfigOptions<TValue extends Arrayable<DataValue>> =
+  Readonly<
+    Partial<{
+      /**
+       * A type override to override the property type of a property.
+       */
+      typeOverride: PropertyType | string
+      /**
+       * A default value if one is never given.
+       */
+      defaultValue: TValue
+      /**
+       * Determines if this value needs to go through denormalization.
+       */
+      isDenormalized: boolean
+      /**
+       * The value of the property (if provided)
+       */
+      value: TValue
+      /**
+       * Possible limiting choices of what the property can be.
+       */
+      choices: readonly ChoiceTypes[]
+      /**
+       * A lazy loading method, which will only run when the value is actually retrieved.
+       * IMPORTANT: Do not include promises as part of this because they are not thread safe.
+       * @param value - The current value
+       * @param modelData - The models current data
+       */
+      lazyLoadMethod: <TData extends DataDescription>(
+        value: TValue,
+        modelData: CreateParams<TData>
+      ) => TValue
+      /**
+       * A thread safe (Atomic) version of lazyLoadMethod. Use this for all lazy loadings that requires Promises.
+       * @param value - The current value
+       * @param modelData - The models current data.
+       */
+      lazyLoadMethodAtomic: <TData extends DataDescription>(
+        value: TValue,
+        modelData: CreateParams<TData>
+      ) => Promise<TValue>
+      /**
+       * An optional function that can select a "part" of the value to return.
+       * @param instanceValue
+       */
+      valueSelector: (instanceValue: MaybePromise<TValue>) => TValue
+      /**
+       * Additional validators for the property.
+       */
+      validators: readonly PropertyValidatorComponent<any>[]
+      /**
+       * An optional zod schema for this property. If provided, it will be used as an
+       * override for the generated schema.
+       */
+      zod?: ZodType<any>
+      /**
+       * A short human readable description of the property for documentation.
+       */
+      description?: string
+      /**
+       * The maximum length of the value. (Drives validation)
+       */
+      maxLength: number
+      /**
+       * The minimum length of the value. (Drives validation)
+       */
+      minLength: number
+      /**
+       * The maximum size of the value. (Drives validation)
+       */
+      maxValue: number
+      /**
+       * The minimum size of the value. (Drives validation)
+       */
+      minValue: number
+      /**
+       * If the value should be created automatically. Used in date creation.
+       */
+      autoNow: boolean
+      /**
+       * If you are using ModelReferences, this is required.
+       * A fetcher used for getting model references.
+       * This configuration item is used within the {@link AdvancedModelReferenceProperty} and any other property
+       * that is lazy loading (atomically) models.
+       */
+      fetcher: ModelInstanceFetcher
+    }>
+  >
 
 /**
  * A function that has the ability to fetch an instance of a model.
@@ -565,7 +566,7 @@ type PropertyConfigOptions<TValue extends Arrayable<DataValue>> = Readonly<
  * @param model - The model type that is being fetched.
  * @param primaryKey - The primary key of the desired data.
  */
-type ModelInstanceFetcher<
+export type ModelInstanceFetcher<
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
 > = <TData extends DataDescription>(
@@ -583,13 +584,13 @@ type ModelInstanceFetcher<
 /**
  * The configurations for a property.
  */
-type PropertyConfig<TValue extends Arrayable<DataValue>> =
+export type PropertyConfig<TValue extends Arrayable<DataValue>> =
   (PropertyConfigOptions<TValue> & CommonValidators) | undefined
 
 /**
  * Depending on your system a primary key is either a string or a number.
  */
-type PrimaryKeyType = string | number
+export type PrimaryKeyType = string | number
 
 /**
  * A function that has the ability to build models. (The models themselves, not instances of models)
@@ -605,7 +606,7 @@ type PrimaryKeyType = string | number
  * @param modelDefinition - The minimal model definitions needed.
  * @param options - Additional model options.
  */
-type ModelFactory<
+export type ModelFactory<
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
   TModelFactoryOptionsExtensions extends object = object,
@@ -617,7 +618,7 @@ type ModelFactory<
 /**
  * Input parameters to a model's create function.
  */
-type CreateParams<
+export type CreateParams<
   TData extends DataDescription,
   IgnoreProperties extends string = '',
 > = Omit<TData | RemovePromises<TData>, IgnoreProperties>
@@ -625,7 +626,7 @@ type CreateParams<
 /**
  * Higher Level Methods associated with a model based API. CRUDS
  */
-enum ApiMethod {
+export enum ApiMethod {
   create = 'create',
   retrieve = 'retrieve',
   update = 'update',
@@ -637,7 +638,7 @@ enum ApiMethod {
  * Basic REST information for a model.
  * @interface
  */
-type RestInfo = {
+export type RestInfo = {
   /**
    * The endpoint (not including the base domain). This format can include ":id" to describe a specific instance id.
    * Example: /api/v2/whatever-i-want/model/:id
@@ -667,7 +668,7 @@ type RestInfo = {
 /**
  * A minimum input for a RestInfo.
  */
-type RestInfoMinimum = {
+export type RestInfoMinimum = {
   security?: openapi.OpenAPIV3_1.SecurityRequirementObject
 } & Omit<RestInfo, 'security'>
 
@@ -677,7 +678,7 @@ type RestInfoMinimum = {
  * Create, Retrieve, Update, Delete, Search
  * @interface
  */
-type ApiInfo = {
+export type ApiInfo = {
   /**
    * If true, no api information should be published. This means, that no code-generation tool should produce
    * any api code/documentation as it relates to this model. If you want partial publishing, look at "onlyPublish"
@@ -703,7 +704,7 @@ type ApiInfo = {
  * An {@link ApiInfo} that has only part of RestInfo completed. (useful for overriding defaults)
  * @interface
  */
-type ApiInfoPartialRest = Readonly<{
+export type ApiInfoPartialRest = Readonly<{
   rest: Partial<Record<ApiMethod, RestInfoMinimum>>
 }> &
   Omit<ApiInfo, 'rest'>
@@ -712,7 +713,7 @@ type ApiInfoPartialRest = Readonly<{
  * Expressively defines metadata for a given model.
  * @interface
  */
-type ModelDefinition<TData extends DataDescription> = Readonly<{
+export type ModelDefinition<TData extends DataDescription> = Readonly<{
   /**
    * The primary name for the model and instances of the model. This should be a name for multiple of the model instances.
    */
@@ -770,7 +771,7 @@ type ModelDefinition<TData extends DataDescription> = Readonly<{
  * The most minimum information needed to create a model.
  * @interface
  */
-type MinimalModelDefinition<TData extends DataDescription> = Partial<
+export type MinimalModelDefinition<TData extends DataDescription> = Partial<
   ModelDefinition<TData>
 > & {
   namespace: string
@@ -785,7 +786,7 @@ type MinimalModelDefinition<TData extends DataDescription> = Partial<
  * @typeParam TModelInstanceExtensions - Extensions on the instances produced by this model.
  * @interface
  */
-type ModelType<
+export type ModelType<
   TData extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -834,12 +835,15 @@ type ModelType<
 /**
  * A function that can provide a model reference.
  */
-type ModelReferenceFunctions = Record<string, () => Maybe<PrimaryKeyType>>
+export type ModelReferenceFunctions = Record<
+  string,
+  () => Maybe<PrimaryKeyType>
+>
 
 /**
  * Records of Property name to Validator.
  */
-type PropertyValidators<TData extends DataDescription> = Readonly<
+export type PropertyValidators<TData extends DataDescription> = Readonly<
   Record<string, PropertyValidator<TData>>
 >
 
@@ -850,7 +854,7 @@ type PropertyValidators<TData extends DataDescription> = Readonly<
  * @typeParam TModelInstanceExtensions - Extensions on all instances of a model.
  * @interface
  */
-type ModelInstance<
+export type ModelInstance<
   TData extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -907,7 +911,7 @@ type ModelCreatedCallback<
  * Options to pass into model generation.
  * @interface
  */
-type ModelFactoryOptions<
+export type ModelFactoryOptions<
   TData extends DataDescription,
   TModelFactoryOptionsExtensions extends object = object,
 > = Record<string, any> &
@@ -925,7 +929,7 @@ type ModelFactoryOptions<
  * @param modelData - The model's data as it was passed into the create() function.
  * @param modelInstance - The instance that the model corresponds with
  */
-type CalculateDenormalization<
+export type CalculateDenormalization<
   TValue extends CanBeNullableType<DataValue>,
   TData extends DataDescription,
   TModelExtensions extends object = object,
@@ -943,7 +947,7 @@ type CalculateDenormalization<
  * Higher level value types that describe what the value of a property is.
  * These values can be used to generate expressive APIs as well as GUI elements.
  */
-enum PropertyType {
+export enum PropertyType {
   UniqueId = 'UniqueId',
   Date = 'Date',
   Datetime = 'Datetime',
@@ -961,7 +965,7 @@ enum PropertyType {
 /**
  * The most primitive data types that can be used.
  */
-enum PrimitiveValueType {
+export enum PrimitiveValueType {
   boolean = 'boolean',
   string = 'string',
   object = 'object',
@@ -972,79 +976,19 @@ enum PrimitiveValueType {
 /**
  * Dates can either be a Date or a string
  */
-type DateValueType = Date | string
+export type DateValueType = Date | string
 
 /**
  * A useful type for setting the props object of a Model constructor.
  */
-type ModelConstructorProps = Readonly<{
+export type ModelConstructorProps = Readonly<{
   Model: ModelFactory
 }>
 
 /**
  * A useful type for setting the props object of a Model constructor that has model references that need a fetcher
  */
-type ModelWithReferencesConstructorProps = ModelConstructorProps &
+export type ModelWithReferencesConstructorProps = ModelConstructorProps &
   Readonly<{
     fetcher: ModelInstanceFetcher
   }>
-
-export {
-  PrimitiveValueType,
-  PropertyType,
-  MaybeFunction,
-  Maybe,
-  MaybePromise,
-  Nullable,
-  Arrayable,
-  JsonAble,
-  ToObjectFunction,
-  ToObjectResult,
-  ModelInstance,
-  ModelType,
-  PropertyValidatorComponent,
-  PropertyValidatorComponentSync,
-  PropertyValidatorComponentAsync,
-  PropertyValidator,
-  ModelValidatorComponent,
-  PropertyInstance,
-  PropertyConfig,
-  DataValue,
-  ValueGetter,
-  ModelReferenceType,
-  ModelDefinition,
-  ModelFactoryOptions,
-  ModelReferencePropertyInstance,
-  PropertyGetters,
-  PropertyValidators,
-  PropertyValidatorComponentTypeAdvanced,
-  DataDescription,
-  ModelReferenceFunctions,
-  ModelErrors,
-  PrimaryKeyType,
-  ModelFactory,
-  ModelInstanceFetcher,
-  CreateParams,
-  ValidatorContext,
-  ValuePropertyValidatorComponent,
-  ValidationErrors,
-  ComponentValidationErrorResponse,
-  JsonifiedData,
-  JsonObj,
-  CalculateDenormalization,
-  PropertiesList,
-  MinimalModelDefinition,
-  ChoiceTypes,
-  PropertyConfigOptions,
-  CommonValidators,
-  DateValueType,
-  ApiInfo,
-  RestInfo,
-  ApiMethod,
-  RemovePromises,
-  FlattenModelReferences,
-  ApiInfoPartialRest,
-  RestInfoMinimum,
-  ModelConstructorProps,
-  ModelWithReferencesConstructorProps,
-}

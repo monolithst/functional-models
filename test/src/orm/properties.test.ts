@@ -108,6 +108,11 @@ describe('/src/orm/properties.ts', () => {
       assert.deepEqual(prop.getReferencedModel(), DummyModel)
     })
 
+    it('should return model directly when passed as a model object', () => {
+      const prop = ForeignKeyProperty(DummyModel)
+      assert.deepEqual(prop.getReferencedModel(), DummyModel)
+    })
+
     it('getReferencedId should return the instance value', () => {
       const prop = ForeignKeyProperty(DummyModel, {
         dataType: PropertyType.UniqueId,

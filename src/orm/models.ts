@@ -34,7 +34,7 @@ import { queryBuilder } from './query.js'
  * @param datastoreAdapter - A backing datastore.
  * @param Model - An optional underlying Model factory for using. Defaults to {@link Model}
  */
-const createOrm = ({
+export const createOrm = ({
   datastoreAdapter,
   Model = functionalModel,
 }: Readonly<{
@@ -377,5 +377,3 @@ const createOrm = ({
     fetcher,
   }
 }
-
-export { createOrm }

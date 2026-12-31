@@ -54,25 +54,23 @@ describe('/src/orm/models.ts', () => {
         assert.deepEqual(actual, expected)
       })
       describe('#delete()', () => {
-        it('should take a primary key and pass it and the model along', () => {
-          it('should have functions.search', async () => {
-            const datastoreProvider = createDatastore()
-            const instance = orm({ datastoreAdapter: datastoreProvider, Model })
-            const model = instance.Model(
-              {
-                pluralName: 'MyModels',
-                namespace: 'functional-models-orm',
-                properties: {
-                  id: PrimaryKeyUuidProperty(),
-                },
+        it('should take a primary key and pass it and the model along', async () => {
+          const datastoreProvider = createDatastore()
+          const instance = orm({ datastoreAdapter: datastoreProvider, Model })
+          const model = instance.Model(
+            {
+              pluralName: 'MyModels',
+              namespace: 'functional-models-orm',
+              properties: {
+                id: PrimaryKeyUuidProperty(),
               },
-              {}
-            )
-            await model.delete(5)
-            const actual = datastoreProvider.delete.getCall(0).args
-            const expected = [model, 5]
-            assert.deepEqual(actual, expected)
-          })
+            },
+            {}
+          )
+          await model.delete(5)
+          const actual = datastoreProvider.delete.getCall(0).args
+          const expected = [model, 5]
+          assert.deepEqual(actual, expected)
         })
       })
       it('should have functions.search', () => {
@@ -135,6 +133,53 @@ describe('/src/orm/models.ts', () => {
         }
         // @ts-ignore
         assert.deepEqual(actual, expected)
+      })
+      it('should create a uniqueTogether validation when modelValidators is omitted', async () => {
+        const datastoreProvider = createDatastore()
+        datastoreProvider.search.resolves({
+          instances: [
+            { name: 'my-name', age: 1 },
+            { name: 'another-name', age: 2 },
+          ],
+        })
+        const instance = orm({ datastoreAdapter: datastoreProvider, Model })
+        const model = instance.Model<{ id: string; name: string; age: number }>(
+          {
+            pluralName: 'Test',
+            namespace: 'functional-models-orm',
+            properties: {
+              id: PrimaryKeyUuidProperty(),
+              name: TextProperty(),
+              age: NumberProperty(),
+            },
+            uniqueTogether: ['name', 'age'],
+          }
+        )
+        const modelInstance = model.create<'id'>({ name: 'my-name', age: 1 })
+        const actual = await modelInstance.validate()
+        const expected = {
+          overall: [
+            'name,age must be unique together. Another instance found.',
+          ],
+        }
+        // @ts-ignore
+        assert.deepEqual(actual, expected)
+      })
+      it('should throw when more than one TtlProperty() is configured on a model', () => {
+        const datastoreProvider = createDatastore()
+        const instance = orm({ datastoreAdapter: datastoreProvider, Model })
+
+        assert.throws(() => {
+          instance.Model({
+            pluralName: 'Test',
+            namespace: 'functional-models-orm',
+            properties: {
+              id: PrimaryKeyUuidProperty(),
+              expiresAt: TtlProperty(),
+              otherExpiresAt: TtlProperty(),
+            },
+          })
+        }, 'Only one TtlProperty() can be configured on a model')
       })
       it('should infer ttlPropertyName from TtlProperty()', () => {
         const datastoreProvider = createDatastore()
@@ -675,6 +720,69 @@ describe('/src/orm/models.ts', () => {
         const modelInstance = model.create({ name: 'hello world' })
         await model.bulkInsert([modelInstance])
         sinon.assert.calledOnce(bulkInsert)
+      })
+    })
+    describe('#bulkDelete()', () => {
+      it('should call model.delete() for each id when datastoreProvider does not handle bulkDelete', async () => {
+        const datastoreProvider = createDatastore()
+        const instance = orm({ datastoreAdapter: datastoreProvider })
+        const model = instance.Model<{ id: string; name: string }>({
+          pluralName: 'MyModels',
+          namespace: 'functional-models-orm',
+          properties: {
+            id: PrimaryKeyUuidProperty(),
+            name: TextProperty(),
+          },
+        })
+        await model.bulkDelete(['id-1', 'id-2'])
+        sinon.assert.calledTwice(datastoreProvider.delete)
+        assert.deepEqual(datastoreProvider.delete.getCall(0).args, [
+          model,
+          'id-1',
+        ])
+        assert.deepEqual(datastoreProvider.delete.getCall(1).args, [
+          model,
+          'id-2',
+        ])
+      })
+      it('should call datastoreProvider.bulkDelete() with primary keys when passed ids', async () => {
+        const datastoreProvider = createDatastore()
+        const bulkDelete = sinon.stub().resolves(undefined)
+        // @ts-ignore
+        datastoreProvider.bulkDelete = bulkDelete
+        const instance = orm({ datastoreAdapter: datastoreProvider })
+        const model = instance.Model<{ id: string; name: string }>({
+          pluralName: 'MyModels',
+          namespace: 'functional-models-orm',
+          properties: {
+            id: PrimaryKeyUuidProperty(),
+            name: TextProperty(),
+          },
+        })
+        await model.bulkDelete(['id-1', 'id-2'])
+        sinon.assert.calledOnce(bulkDelete)
+        assert.deepEqual(bulkDelete.getCall(0).args, [model, ['id-1', 'id-2']])
+      })
+      it('should extract primary keys when passed model instances', async () => {
+        const datastoreProvider = createDatastore()
+        const bulkDelete = sinon.stub().resolves(undefined)
+        // @ts-ignore
+        datastoreProvider.bulkDelete = bulkDelete
+        const instance = orm({ datastoreAdapter: datastoreProvider })
+        const model = instance.Model<{ id: string; name: string }>({
+          pluralName: 'MyModels',
+          namespace: 'functional-models-orm',
+          properties: {
+            id: PrimaryKeyUuidProperty(),
+            name: TextProperty(),
+          },
+        })
+        const instance1 = { getPrimaryKey: sinon.stub().returns('id-1') }
+        const instance2 = { getPrimaryKey: sinon.stub().returns('id-2') }
+        // @ts-ignore
+        await model.bulkDelete([instance1, instance2])
+        sinon.assert.calledOnce(bulkDelete)
+        assert.deepEqual(bulkDelete.getCall(0).args, [model, ['id-1', 'id-2']])
       })
     })
   })

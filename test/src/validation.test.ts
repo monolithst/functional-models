@@ -769,6 +769,11 @@ describe('/src/validation.ts', () => {
     })
   })
   describe('#referenceTypeMatch()', () => {
+    it('should return undefined if a string is passed as a value', () => {
+      // @ts-ignore
+      const actual = referenceTypeMatch(TestModel1)('my-id')
+      assert.isUndefined(actual)
+    })
     it('should return undefined if a number is passed as a value', () => {
       // @ts-ignore
       const actual = referenceTypeMatch(TestModel1)(123)
@@ -972,6 +977,34 @@ describe('/src/validation.ts', () => {
           // @ts-ignore
           [1, '2', 3]
         )
+        assert.isOk(actual)
+      })
+    })
+    describe('#(boolean)()', () => {
+      it('should return undefined for [true, false]', () => {
+        const actual = arrayType<boolean>(PrimitiveValueType.boolean)([
+          true,
+          false,
+        ])
+        assert.isUndefined(actual)
+      })
+      it('should return an error for [true, "false"]', () => {
+        const actual = arrayType<boolean>(PrimitiveValueType.boolean)(
+          // @ts-ignore
+          [true, 'false']
+        )
+        assert.isOk(actual)
+      })
+    })
+    describe('#(fallback typeof)()', () => {
+      it('should fall back to isType when type is not in PRIMITIVE_TO_SPECIAL_TYPE_VALIDATOR', () => {
+        // @ts-ignore
+        const actual = arrayType('function')([() => {}])
+        assert.isUndefined(actual)
+      })
+      it('should return an error via isType fallback when element does not match type', () => {
+        // @ts-ignore
+        const actual = arrayType('function')([1])
         assert.isOk(actual)
       })
     })

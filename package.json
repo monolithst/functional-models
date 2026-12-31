@@ -15,11 +15,11 @@
     "commit": "cz",
     "dist": "npm run build && npm run build:docs && cd dist && npm publish && cd ../knowledge-mcp && npm run dist",
     "eslint": "eslint . --fix",
-    "mocha": "mocha -r tsx",
+    "mocha": "mocha --node-option no-experimental-strip-types --node-option import=tsx/esm",
     "prettier": "prettier --write .",
     "prettier:check": "prettier -c .",
-    "test": "mocha -r tsx 'test/src/**/*.{ts,tsx}'",
-    "test:dist": "npm run build && mocha -r tsx 'test/dist/**/*.test.ts'",
+    "test": "mocha --node-option no-experimental-strip-types --node-option import=tsx/esm 'test/src/**/*.{ts,tsx}'",
+    "test:dist": "npm run build && mocha --node-option no-experimental-strip-types --node-option import=tsx/esm 'test/dist/**/*.test.ts'",
     "test:features": "./node_modules/.bin/cucumber-js -p default",
     "test:coverage": "c8 --all --reporter cobertura --reporter text --reporter lcov --reporter html npm run test",
     "test:watch": "nodemon -e '*' --watch test --watch src --exec npm run test:coverage"
@@ -86,7 +86,7 @@
     "sinon": "^18.0.1",
     "source-map-support": "^0.5.21",
     "ts-node": "^9.1.1",
-    "tsx": "^4.19.2",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.3"
   },
   "dependencies": {

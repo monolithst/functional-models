@@ -1,8 +1,8 @@
 {
-  "branches": 90,
-  "lines": 75,
-  "functions": 95,
-  "statements": 75,
+  "branches": 100,
+  "lines": 100,
+  "functions": 100,
+  "statements": 100,
   "check-coverage": true,
   "all": true,
   "include": ["src/**/!(*.test.*).[tj]s?(x)"],

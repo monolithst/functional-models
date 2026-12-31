@@ -1417,6 +1417,18 @@ describe('/src/properties.ts', () => {
       const actual = await getter()
       assert.isUndefined(actual)
     })
+    it('should validate required uuid when required is true', async () => {
+      const model = Model<{ id: string }>({
+        pluralName: 'TestModels',
+        namespace: 'functional-models',
+        properties: {
+          id: UuidProperty({ required: true }),
+        },
+      })
+      const instance = model.create({ id: '' })
+      const actual = await instance.validate()
+      assert.isAtLeast(actual.id.length, 1)
+    })
   })
   describe('#PrimaryKeyUuidProperty()', () => {
     describe('#createGetter()', () => {

@@ -149,7 +149,7 @@ const _queryBuilder = (
  * @param value - The value to match
  * @param options - Additional options for changing this property query.
  */
-const property = (
+export const property = (
   key: string,
   value: any,
   options: PropertyOptions = {}
@@ -194,7 +194,7 @@ const property = (
  * Limits the number of results to the provided count.
  * @param max - The maximum results to find
  */
-const take = (max: number): MaxMatchStatement => {
+export const take = (max: number): MaxMatchStatement => {
   const parsed = parseInt(`${max}`, 10)
   if (Number.isNaN(parsed)) {
     throw new Error(`Number "${max}" is not integerable`)
@@ -207,7 +207,7 @@ const take = (max: number): MaxMatchStatement => {
  * @param key - The key to sort on
  * @param order - The order of the sort.
  */
-const sort = (
+export const sort = (
   key: string,
   order: SortOrder | undefined = SortOrder.asc
 ): SortStatement => {
@@ -224,7 +224,7 @@ const sort = (
  * Creates a pagination query.
  * @param value - Anything
  */
-const pagination = (value: any): PaginationQuery => {
+export const pagination = (value: any): PaginationQuery => {
   return value
 }
 
@@ -234,7 +234,7 @@ const pagination = (value: any): PaginationQuery => {
  * @param jsDate - The date value being examined
  * @param options - Additional options
  */
-const datesAfter = (
+export const datesAfter = (
   key: string,
   jsDate: Date | string,
   options: { valueType: DatastoreValueType; equalToAndAfter: boolean } = {
@@ -270,7 +270,7 @@ const isDate = (obj: Date | string): obj is Date => {
  * @param jsDate - The date value being examined.
  * @param options - Additional options
  */
-const datesBefore = (
+export const datesBefore = (
   key: string,
   jsDate: Date | string,
   options: { valueType: DatastoreValueType; equalToAndBefore: boolean } = {
@@ -295,7 +295,7 @@ const datesBefore = (
  * Creates a builder that can create search queries.
  * This is a structured way to build search queries.
  */
-const queryBuilder = (): QueryBuilder => {
+export const queryBuilder = (): QueryBuilder => {
   return _queryBuilder()
 }
 
@@ -303,7 +303,7 @@ const queryBuilder = (): QueryBuilder => {
  * Determines if the token is an Orm Property based statement
  * @param value
  */
-const isPropertyBasedQuery = (value: any): value is Query => {
+export const isPropertyBasedQuery = (value: any): value is Query => {
   if (!value || !value.type) {
     return false
   }
@@ -318,7 +318,7 @@ const isPropertyBasedQuery = (value: any): value is Query => {
  * Determines if the value is a boolean
  * @param value - The value to examine.
  */
-const isALinkToken = (value: any): value is BooleanQuery => {
+export const isALinkToken = (value: any): value is BooleanQuery => {
   if (!value) {
     return false
   }
@@ -332,12 +332,12 @@ const isALinkToken = (value: any): value is BooleanQuery => {
 /**
  * Creates an AND
  */
-const and = () => 'AND'
+export const and = () => 'AND'
 
 /**
  * Creates an OR
  */
-const or = () => 'OR'
+export const or = () => 'OR'
 
 /**
  * A helper query that is text based.
@@ -345,7 +345,7 @@ const or = () => 'OR'
  * @param value - The value to match
  * @param options - Additional text based options
  */
-const textQuery = (
+export const textQuery = (
   key: string,
   value: string | undefined | null,
   options?: Omit<Partial<PropertyOptions>, 'type' | 'equalitySymbol'>
@@ -365,7 +365,7 @@ const textQuery = (
  * @param value - The value to match
  * @param equalitySymbol - A matching symbol for the number
  */
-const numberQuery = (
+export const numberQuery = (
   key: string,
   value: number | string | undefined | null,
   equalitySymbol: EqualitySymbol = EqualitySymbol.eq
@@ -380,7 +380,7 @@ const numberQuery = (
  * @param key - The property key/name
  * @param value - The value to match
  */
-const booleanQuery = (key: string, value: boolean | undefined | null) =>
+export const booleanQuery = (key: string, value: boolean | undefined | null) =>
   property(key, value, {
     type: DatastoreValueType.boolean,
     equalitySymbol: EqualitySymbol.eq,
@@ -391,7 +391,7 @@ const booleanQuery = (key: string, value: boolean | undefined | null) =>
  * Takes the first 3 values (property, LINK, property) and then shifts the list left by 2, so that it can create another property, LINK, property
  * @param data - The list of values
  */
-const threeitize = <T>(data: T[]): T[][] => {
+export const threeitize = <T>(data: T[]): T[][] => {
   if (data.length === 0 || data.length === 1) {
     return []
   }
@@ -463,7 +463,7 @@ const _validateArrayOrQuery = (o: QueryTokens) => {
   throw new Error('Order of link tokens and queries invalid')
 }
 
-const validateOrmSearch = (search: OrmSearch) => {
+export const validateOrmSearch = (search: OrmSearch) => {
   if (Array.isArray(search.query) === false) {
     throw new Error(`Query must be an array`)
   }
@@ -472,23 +472,4 @@ const validateOrmSearch = (search: OrmSearch) => {
   }
   _validateTokenTypes(search.query)
   _validateTokenStructure(search.query)
-}
-
-export {
-  queryBuilder,
-  take,
-  pagination,
-  sort,
-  property,
-  and,
-  or,
-  isALinkToken,
-  isPropertyBasedQuery,
-  datesBefore,
-  datesAfter,
-  textQuery,
-  numberQuery,
-  booleanQuery,
-  threeitize,
-  validateOrmSearch,
 }

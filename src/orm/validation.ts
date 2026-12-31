@@ -51,7 +51,7 @@ const _doUniqueCheck = async <T extends DataDescription>(
  * A validator that ensures that there is only one instance stored, that has a unique combination of values.
  * @param propertyKeyArray - An array of property names that create the unique match.
  */
-const uniqueTogether = <T extends DataDescription>(
+export const uniqueTogether = <T extends DataDescription>(
   propertyKeyArray: readonly string[]
 ): ModelValidatorComponent<
   T,
@@ -97,7 +97,7 @@ const uniqueTogether = <T extends DataDescription>(
  * This only validates before the instance goes into the datastore.
  * @param propertyKey - The property key to check.
  */
-const unique = <T extends DataDescription>(
+export const unique = <T extends DataDescription>(
   propertyKey: string
 ): PropertyValidatorComponentAsync<
   T,
@@ -118,10 +118,8 @@ const unique = <T extends DataDescription>(
  * Creates a base orm context.
  * @param noOrmValidation - Determines if the validation process should ignore any ORM related validation. (If you don't want to do a database query for a specific validation).
  */
-const buildOrmValidatorContext = ({
+export const buildOrmValidatorContext = ({
   noOrmValidation = false,
 }): OrmValidatorContext => ({
   noOrmValidation,
 })
-
-export { unique, uniqueTogether, buildOrmValidatorContext }

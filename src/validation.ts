@@ -26,7 +26,7 @@ import {
 } from './types.js'
 import { flowFindFirst } from './utils.js'
 
-const multiValidator = <T extends Arrayable<DataValue>>(
+export const multiValidator = <T extends Arrayable<DataValue>>(
   validators: ValuePropertyValidatorComponent<T>[]
 ): ValuePropertyValidatorComponent<T> => {
   const flow = flowFindFirst<T, string>(
@@ -65,7 +65,7 @@ const _typeOrError =
     return undefined
   }
 
-const isType =
+export const isType =
   <T extends Arrayable<DataValue>>(
     type: string
   ): ValuePropertyValidatorComponent<T> =>
@@ -73,16 +73,19 @@ const isType =
     // @ts-ignore
     return _typeOrError(type, `Must be a ${type}`)(value)
   }
-const isNumber = isType<number>('number')
-const isInteger = _trueOrError<number>(Number.isInteger, 'Must be an integer')
+export const isNumber = isType<number>('number')
+export const isInteger = _trueOrError<number>(
+  Number.isInteger,
+  'Must be an integer'
+)
 
-const isObject = multiValidator<object>([
+export const isObject = multiValidator<object>([
   isType<object>('object'),
   x => (Array.isArray(x) ? 'Must be an object, but got an array' : undefined),
 ])
-const isBoolean = isType<boolean>('boolean')
-const isString = isType<string>('string')
-const isArray = _trueOrError<readonly DataValue[]>(
+export const isBoolean = isType<boolean>('boolean')
+export const isString = isType<string>('string')
+export const isArray = _trueOrError<readonly DataValue[]>(
   (v: any) => Array.isArray(v),
   'Value is not an array'
 )
@@ -98,7 +101,7 @@ const PRIMITIVE_TO_SPECIAL_TYPE_VALIDATOR: Record<
   [PrimitiveValueType.object]: isObject,
 }
 
-const arrayType =
+export const arrayType =
   <TValue extends DataValue>(
     type: PrimitiveValueType
   ): ValuePropertyValidatorComponent<readonly TValue[]> =>
@@ -120,7 +123,7 @@ const arrayType =
     )
   }
 
-const meetsRegex =
+export const meetsRegex =
   <TValue extends DataValue>(
     regex: string | RegExp,
     flags?: string,
@@ -132,7 +135,7 @@ const meetsRegex =
     return _trueOrError((v: string) => reg.test(v), errorMessage)(value)
   }
 
-const choices =
+export const choices =
   <T extends DataValue>(
     choiceArray: readonly T[]
   ): ValuePropertyValidatorComponent<T> =>
@@ -150,7 +153,7 @@ const choices =
     return undefined
   }
 
-const isDate: ValuePropertyValidatorComponent<Date> = (value: Date) => {
+export const isDate: ValuePropertyValidatorComponent<Date> = (value: Date) => {
   if (!value) {
     return 'Date value is empty'
   }
@@ -160,7 +163,9 @@ const isDate: ValuePropertyValidatorComponent<Date> = (value: Date) => {
   return undefined
 }
 
-const isRequired: ValuePropertyValidatorComponent<any> = (value?: any) => {
+export const isRequired: ValuePropertyValidatorComponent<any> = (
+  value?: any
+) => {
   if (value === true || value === false) {
     return undefined
   }
@@ -178,7 +183,7 @@ const isRequired: ValuePropertyValidatorComponent<any> = (value?: any) => {
   return undefined
 }
 
-const maxNumber =
+export const maxNumber =
   (max: number): ValuePropertyValidatorComponent<number> =>
   (value: number) => {
     // @ts-ignore
@@ -192,7 +197,7 @@ const maxNumber =
     return undefined
   }
 
-const minNumber =
+export const minNumber =
   (min: number): ValuePropertyValidatorComponent<number> =>
   (value: number) => {
     // @ts-ignore
@@ -206,7 +211,7 @@ const minNumber =
     return undefined
   }
 
-const maxTextLength =
+export const maxTextLength =
   (max: number): ValuePropertyValidatorComponent<string> =>
   (value: string) => {
     // @ts-ignore
@@ -220,7 +225,7 @@ const maxTextLength =
     return undefined
   }
 
-const minTextLength =
+export const minTextLength =
   (min: number): ValuePropertyValidatorComponent<string> =>
   (value: string) => {
     // @ts-ignore
@@ -234,7 +239,7 @@ const minTextLength =
     return undefined
   }
 
-const aggregateValidator = <T extends DataDescription>(
+export const aggregateValidator = <T extends DataDescription>(
   value: any,
   methodOrMethods:
     PropertyValidatorComponent<T> | readonly PropertyValidatorComponent<T>[]
@@ -258,7 +263,7 @@ const aggregateValidator = <T extends DataDescription>(
   return _aggregativeValidator
 }
 
-const emptyValidator = () => undefined
+export const emptyValidator = () => undefined
 
 const _boolChoice =
   <T extends DataDescription>(
@@ -305,7 +310,7 @@ const CONFIG_TO_VALIDATE_METHOD = <
   choices: _boolChoice<T>(choices),
 })
 
-const createPropertyValidator = <
+export const createPropertyValidator = <
   TValue extends Arrayable<DataValue>,
   T extends DataDescription = DataDescription,
   TModelExtensions extends object = object,
@@ -354,7 +359,7 @@ const createPropertyValidator = <
   return _propertyValidator
 }
 
-const createModelValidator = <
+export const createModelValidator = <
   T extends DataDescription,
   TModelExtensions extends object = object,
   TModelInstanceExtensions extends object = object,
@@ -412,11 +417,11 @@ const createModelValidator = <
   return _modelValidator
 }
 
-const isValid = <T extends DataDescription>(errors: ModelErrors<T>) => {
+export const isValid = <T extends DataDescription>(errors: ModelErrors<T>) => {
   return Object.keys(errors).length < 1
 }
 
-const referenceTypeMatch = (
+export const referenceTypeMatch = (
   referencedModel: MaybeFunction<ModelType<any>>
 ): PropertyValidatorComponentTypeAdvanced<
   ModelInstance<any, any, any>,
@@ -457,7 +462,7 @@ const referenceTypeMatch = (
  * @param required - If this object is required.
  * @param keyToValidators - An object that has a dotted path key to the property to validate, and one or more validators for it.
  */
-const objectValidator = <T extends object>({
+export const objectValidator = <T extends object>({
   required,
   keyToValidators,
 }: {
@@ -497,7 +502,7 @@ const objectValidator = <T extends object>({
   }
 }
 
-const optionalValidator = <T extends Arrayable<DataValue>>(
+export const optionalValidator = <T extends Arrayable<DataValue>>(
   validator: ValuePropertyValidatorComponent<T>
 ): ValuePropertyValidatorComponent<T> => {
   return (v: T | undefined): string | undefined => {
@@ -511,39 +516,12 @@ const optionalValidator = <T extends Arrayable<DataValue>>(
 const UUID_VALIDATOR =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-5][0-9a-f]{3}-[089ab][0-9a-f]{3}-[0-9a-f]{12}$/iu
 
-const isValidUuid: ValuePropertyValidatorComponent<string> = (uuid: string) => {
+export const isValidUuid: ValuePropertyValidatorComponent<string> = (
+  uuid: string
+) => {
   const stringError = isString(uuid)
   if (stringError) {
     return stringError
   }
   return meetsRegex<string>(UUID_VALIDATOR, 'g', 'Invalid UUID format')(uuid)
-}
-
-export {
-  isNumber,
-  isBoolean,
-  isString,
-  isInteger,
-  isType,
-  isDate,
-  isArray,
-  isRequired,
-  maxNumber,
-  minNumber,
-  choices,
-  maxTextLength,
-  minTextLength,
-  meetsRegex,
-  aggregateValidator,
-  emptyValidator,
-  createPropertyValidator,
-  createModelValidator,
-  arrayType,
-  isValid,
-  referenceTypeMatch,
-  multiValidator,
-  isObject,
-  objectValidator,
-  optionalValidator,
-  isValidUuid,
 }

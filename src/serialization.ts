@@ -37,7 +37,7 @@ const _getValue = async (value: any): Promise<JsonAble | null> => {
   return value
 }
 
-const toJsonAble =
+export const toJsonAble =
   <T extends DataDescription>(
     keyToFunc: PropertyGetters<T>
   ): ToObjectFunction<T> =>
@@ -53,5 +53,3 @@ const toJsonAble =
       return merge(realAcc, { [key]: trueValue })
     }, Promise.resolve({})) as Promise<ToObjectResult<R>>
   }
-
-export { toJsonAble }

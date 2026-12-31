@@ -24,6 +24,7 @@ import {
   ModelInstanceFetcher,
 } from './types.js'
 import {
+  addZodDescription,
   getModelName,
   NULL_ENDPOINT,
   NULL_METHOD,
@@ -44,28 +45,14 @@ const _convertOptions = <T extends DataDescription>(
   return r
 }
 
-const _addDescription = (
-  schema: ZodObject<DataDescription>,
-  description?: string
-) => {
-  if (!description) {
-    return schema
-  }
-  // @ts-ignore
-  if (typeof schema.openapi === 'function') {
-    // @ts-ignore
-    return schema.openapi({ description: description })
-  }
-  return schema.meta
-    ? schema.meta({ description: description })
-    : schema.describe(description)
-}
-
 const _createZod = <T extends DataDescription>(
   modelDefinition: MinimalModelDefinition<T>
 ): ZodObject<DataDescription> => {
   if (modelDefinition.schema) {
-    return _addDescription(modelDefinition.schema, modelDefinition.description)
+    return addZodDescription(
+      modelDefinition.schema,
+      modelDefinition.description
+    )
   }
   const properties = Object.entries(modelDefinition.properties).reduce(
     (acc, [key, property]) => {
@@ -77,7 +64,7 @@ const _createZod = <T extends DataDescription>(
     {} as Record<string, ZodType>
   )
   const obj = z.object(properties) as ZodObject<DataDescription>
-  return _addDescription(obj, modelDefinition.description)
+  return addZodDescription(obj, modelDefinition.description)
 }
 
 const _toModelDefinition = <T extends DataDescription>(
@@ -89,8 +76,8 @@ const _toModelDefinition = <T extends DataDescription>(
     description: '',
     primaryKeyName: 'id',
     modelValidators: [],
-    schema: _createZod(minimal),
     ...minimal,
+    schema: _createZod(minimal),
   }
 }
 
@@ -117,7 +104,7 @@ const _validateModelDefinition = <T extends DataDescription>(
  * @param options - Any additional model options
  * @returns A simple Model function ready for creating models. See {@link ModelType}
  */
-const Model: ModelFactory = <T extends DataDescription>(
+export const Model: ModelFactory = <T extends DataDescription>(
   minimalModelDefinitions: MinimalModelDefinition<T>,
   options?: ModelFactoryOptions<T>
 ): ModelType<T> => {
@@ -280,15 +267,13 @@ const Model: ModelFactory = <T extends DataDescription>(
  * That is, whether it should be used and considered.
  * @param restInfo
  */
-const isNullRestInfo = (restInfo: RestInfo): boolean => {
+export const isNullRestInfo = (restInfo: RestInfo): boolean => {
   return restInfo.method === NULL_METHOD && restInfo.endpoint === NULL_ENDPOINT
 }
 
 /**
  * A ModelInstanceFetcher that does not do anything. It always returns undefined.
  */
-const noFetch: ModelInstanceFetcher = () => {
+export const noFetch: ModelInstanceFetcher = () => {
   return Promise.resolve(undefined)
 }
-
-export { Model, isNullRestInfo, noFetch }

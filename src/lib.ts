@@ -30,11 +30,11 @@ import {
 } from './validation.js'
 import HttpMethods = OpenAPIV3.HttpMethods
 
-const NULL_ENDPOINT = 'NULL'
-const NULL_METHOD = HttpMethods.HEAD
+export const NULL_ENDPOINT = 'NULL'
+export const NULL_METHOD = HttpMethods.HEAD
 const ID_KEY = ':id'
 
-const getValueForReferencedModel = async (
+export const getValueForReferencedModel = async (
   modelInstance: ModelInstance<any>,
   path: string
 ): Promise<PrimaryKeyType | any> => {
@@ -55,7 +55,7 @@ const getValueForReferencedModel = async (
   return get(modelReference, tail)
 }
 
-const getValueForModelInstance = async (
+export const getValueForModelInstance = async (
   modelInstance: ModelInstance<any>,
   path: string
 ): Promise<PrimaryKeyType | any> => {
@@ -64,14 +64,16 @@ const getValueForModelInstance = async (
   return tail ? get(value, tail) : value
 }
 
-const isReferencedProperty = (
+export const isReferencedProperty = (
   modelInstance: ModelInstance<any>,
   key: string
 ) => {
   return modelInstance.getReferences()[key]
 }
 
-const getCommonTextValidators = <T extends CanBeNullableType<string> = string>(
+export const getCommonTextValidators = <
+  T extends CanBeNullableType<string> = string,
+>(
   config: PropertyConfig<T>
 ): readonly PropertyValidatorComponent<any>[] => {
   return [
@@ -80,7 +82,7 @@ const getCommonTextValidators = <T extends CanBeNullableType<string> = string>(
   ]
 }
 
-const getValidatorFromConfigElseEmpty = <
+export const getValidatorFromConfigElseEmpty = <
   T extends DataDescription,
   TValue extends DataValue,
 >(
@@ -95,7 +97,7 @@ const getValidatorFromConfigElseEmpty = <
   return emptyValidator
 }
 
-const getCommonNumberValidators = <
+export const getCommonNumberValidators = <
   T extends CanBeNullableType<number> = number,
 >(
   config: PropertyConfig<T>
@@ -106,7 +108,7 @@ const getCommonNumberValidators = <
   ]
 }
 
-const mergeValidators = <
+export const mergeValidators = <
   TValue extends Arrayable<CanBeNullableType<DataValue>> = Arrayable<DataValue>,
 >(
   config: PropertyConfig<TValue> | undefined,
@@ -118,16 +120,16 @@ const mergeValidators = <
   return [...validators, ...(config?.validators ? config.validators : [])]
 }
 
-const isModelInstance = (obj: any): obj is ModelInstance<any, any> => {
+export const isModelInstance = (obj: any): obj is ModelInstance<any, any> => {
   // @ts-ignore
   return Boolean(obj && obj.getPrimaryKey)
 }
 
-const getModelName = (namespace: string, pluralName: string) => {
+export const getModelName = (namespace: string, pluralName: string) => {
   return `${namespace}/${pluralName}`
 }
 
-const parseModelName = (modelName: string) => {
+export const parseModelName = (modelName: string) => {
   const parts = modelName.split('/')
   // eslint-disable-next-line functional/immutable-data
   const pluralName = parts.pop()
@@ -135,7 +137,7 @@ const parseModelName = (modelName: string) => {
   return { namespace, pluralName }
 }
 
-const buildValidEndpoint = (...components: readonly string[]) => {
+export const buildValidEndpoint = (...components: readonly string[]) => {
   const suffix = components
     .map(x => {
       if (x === ID_KEY) {
@@ -218,7 +220,7 @@ const _fillOutRestInfo = (
   }
 }
 
-const populateApiInformation = (
+export const populateApiInformation = (
   pluralName: string,
   namespace: string,
   partial: Partial<ApiInfoPartialRest> | undefined
@@ -270,11 +272,25 @@ const populateApiInformation = (
   return _fillOutRestInfo(pluralName, namespace, partial, nullRest)
 }
 
+export const addZodDescription = <TSchema>(
+  schema: TSchema,
+  description?: string
+) => {
+  if (!description) {
+    return schema
+  }
+  const s = schema as any
+  if (typeof s.openapi === 'function') {
+    return s.openapi({ description }) as TSchema
+  }
+  return (s.meta ? s.meta({ description }) : s.describe(description)) as TSchema
+}
+
 /**
  * Create a zod schema generator for a property given its type and config.
  * Returns a function that when called produces the zod schema.
  */
-const createZodForProperty =
+export const createZodForProperty =
   (propertyType: any, config?: PropertyConfig<any>) => () => {
     const myConfig: PropertyConfig<any> = config || {}
     const provided = myConfig.zod
@@ -336,38 +352,8 @@ const createZodForProperty =
           : s,
       s => (myConfig.required ? s : s.optional()),
       // Attach description for Zod consumers and OpenAPI generators.
-      s => {
-        if (myConfig.description) {
-          // zod's describe helps Zod introspection; some zod-openapi versions expect metadata via .meta or .openapi
-          // Use .describe and also attach .meta with openapi description if available.
-          if (typeof s.openapi === 'function') {
-            return s.openapi({ description: myConfig.description })
-          }
-          return s.meta
-            ? s.meta({ description: myConfig.description })
-            : s.describe(myConfig.description)
-        }
-        return s
-      },
+      s => addZodDescription(s, myConfig.description),
     ])(schemaFromChoices)
 
     return finalSchema as ZodType<any>
   }
-
-export {
-  isReferencedProperty,
-  getValueForModelInstance,
-  getValueForReferencedModel,
-  getCommonTextValidators,
-  getValidatorFromConfigElseEmpty,
-  getCommonNumberValidators,
-  mergeValidators,
-  isModelInstance,
-  getModelName,
-  buildValidEndpoint,
-  populateApiInformation,
-  NULL_ENDPOINT,
-  NULL_METHOD,
-  createZodForProperty,
-  parseModelName,
-}

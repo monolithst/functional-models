@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto'
+import { z } from 'zod'
 import {
   ApiInfo,
   MinimalModelDefinition,
@@ -787,6 +788,41 @@ describe('/src/models.ts', () => {
           },
         }
         assert.deepEqual(actual, expected)
+      })
+    })
+    describe('#schema', () => {
+      it('should attach description to the generated zod schema when description is provided', () => {
+        const model = Model<{ id: string; name: string }>({
+          pluralName: 'Models',
+          namespace: 'functional-models',
+          description: 'A described model',
+          properties: {
+            id: PrimaryKeyUuidProperty(),
+            name: TextProperty(),
+          },
+        })
+        const actual = model.getModelDefinition().schema?.description
+        const expected = 'A described model'
+        assert.equal(actual, expected)
+      })
+      it('should use custom schema and attach description when both are provided', () => {
+        const customSchema = z.object({
+          id: z.string(),
+          name: z.string(),
+        })
+        const model = Model<{ id: string; name: string }>({
+          pluralName: 'Models',
+          namespace: 'functional-models',
+          description: 'Custom schema description',
+          schema: customSchema as any,
+          properties: {
+            id: PrimaryKeyUuidProperty(),
+            name: TextProperty(),
+          },
+        })
+        const actual = model.getModelDefinition().schema?.description
+        const expected = 'Custom schema description'
+        assert.equal(actual, expected)
       })
     })
   })
