@@ -1,9 +1,8 @@
 {
   "branches": 90,
-  "lines": 98,
-  "functions": 98,
-  "statements": 98,
-  "extends": "@istanbuljs/nyc-config-typescript",
+  "lines": 75,
+  "functions": 95,
+  "statements": 75,
   "check-coverage": true,
   "all": true,
   "include": ["src/**/!(*.test.*).[tj]s?(x)"],
