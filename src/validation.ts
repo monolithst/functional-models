@@ -237,8 +237,7 @@ const minTextLength =
 const aggregateValidator = <T extends DataDescription>(
   value: any,
   methodOrMethods:
-    | PropertyValidatorComponent<T>
-    | readonly PropertyValidatorComponent<T>[]
+    PropertyValidatorComponent<T> | readonly PropertyValidatorComponent<T>[]
 ): PropertyValidator<T> => {
   const toDo = Array.isArray(methodOrMethods)
     ? methodOrMethods

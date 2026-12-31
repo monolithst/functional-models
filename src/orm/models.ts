@@ -146,8 +146,7 @@ const createOrm = ({
 
     const bulkDelete = async <TOverride extends DataDescription>(
       keysOrInstances:
-        | readonly OrmModelInstance<TOverride>[]
-        | readonly PrimaryKeyType[]
+        readonly OrmModelInstance<TOverride>[] | readonly PrimaryKeyType[]
     ) => {
       const ids: readonly PrimaryKeyType[] =
         typeof keysOrInstances[0] === 'object'

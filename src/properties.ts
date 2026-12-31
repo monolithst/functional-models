@@ -350,9 +350,8 @@ export const SingleTypeArrayProperty = <
  * @param additionalMetadata
  */
 export const ObjectProperty = <
-  TObject extends CanBeNullableType<
-    Readonly<Record<string, JsonAble>>
-  > = Readonly<Record<string, JsonAble>>,
+  TObject extends CanBeNullableType<Readonly<Record<string, JsonAble>>> =
+    Readonly<Record<string, JsonAble>>,
 >(
   config = {},
   additionalMetadata = {}
@@ -476,9 +475,8 @@ export const NumberProperty = <T extends CanBeNullableType<number> = number>(
  * @param additionalMetadata
  */
 export const ConstantValueProperty = <
-  TDataValue extends CanBeNullableType<
-    Arrayable<DataValue>
-  > = Arrayable<DataValue>,
+  TDataValue extends CanBeNullableType<Arrayable<DataValue>> =
+    Arrayable<DataValue>,
 >(
   valueType: PropertyType | string,
   value: TDataValue,

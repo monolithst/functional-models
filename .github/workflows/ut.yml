@@ -1,20 +1,16 @@
 name: Unit Tests
-
 on:
   push:
     branches: [master]
   pull_request:
     branches: [master]
-
 jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
-
     strategy:
       matrix:
-        node-version: [22.x, 24.x]
-
+        node-version: [22.x, 24.x, 26.x]
     steps:
       - uses: actions/checkout@v2
       - name: Use Node.js ${{ matrix.node-version }}
@@ -23,11 +19,13 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Install dependencies
         run: npm install
+      - name: Build
+        run: npm run build
       - name: Run Unit Tests
         run: npm test
       - name: Run Dist Smoke Tests
         run: npm run test:dist
-      - name: Run test coverage
+      - name: Test Coverage
         run: npm run test:coverage
       - name: Coveralls
         uses: coverallsapp/github-action@master

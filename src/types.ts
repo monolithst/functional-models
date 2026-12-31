@@ -78,13 +78,13 @@ type ChoiceTypes = null | string | number | boolean
  * A Model Reference that is only string|number|undefined|null
  */
 type FlattenModelReferences<TData extends DataDescription> = {
-  [K in keyof TData as TData[K] extends ModelInstance<any>
-    ? never
-    : K]: TData[K]
+  [
+    K in keyof TData as TData[K] extends ModelInstance<any> ? never : K
+  ]: TData[K]
 } & {
-  [K in keyof TData as TData[K] extends ModelInstance<TData>
-    ? K
-    : never]: PrimaryKeyType
+  [
+    K in keyof TData as TData[K] extends ModelInstance<TData> ? K : never
+  ]: PrimaryKeyType
 }
 
 /**
@@ -380,9 +380,9 @@ type PropertyInstance<
  * A list of properties that make up a model.
  */
 type PropertiesList<TData extends DataDescription> = {
-  readonly [P in keyof TData as TData[P] extends Arrayable<DataValue>
-    ? P
-    : never]: PropertyInstance<any>
+  readonly [
+    P in keyof TData as TData[P] extends Arrayable<DataValue> ? P : never
+  ]: PropertyInstance<any>
 }
 
 /**
@@ -584,8 +584,7 @@ type ModelInstanceFetcher<
  * The configurations for a property.
  */
 type PropertyConfig<TValue extends Arrayable<DataValue>> =
-  | (PropertyConfigOptions<TValue> & CommonValidators)
-  | undefined
+  (PropertyConfigOptions<TValue> & CommonValidators) | undefined
 
 /**
  * Depending on your system a primary key is either a string or a number.

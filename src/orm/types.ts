@@ -701,10 +701,7 @@ export type OrmSearch = {
  * Statements that make up the meat of QueryTokens
  */
 export type Query =
-  | PropertyQuery
-  | DatesAfterQuery
-  | DatesBeforeQuery
-  | StringPropertyQuery
+  PropertyQuery | DatesAfterQuery | DatesBeforeQuery | StringPropertyQuery
 
 /**
  * A token type that links two queries together.
@@ -715,10 +712,7 @@ export type BooleanQuery = 'AND' | 'OR'
  * A generic structure of querys.
  */
 export type QueryTokens =
-  | readonly QueryTokens[][]
-  | readonly QueryTokens[]
-  | BooleanQuery
-  | Query
+  readonly QueryTokens[][] | readonly QueryTokens[] | BooleanQuery | Query
 
 /**
  * Builder functions that are not property related.
@@ -828,9 +822,7 @@ export type InnerBuilderV2 = {
  * The types of primary key properties.
  */
 export type PrimaryKeyPropertyType =
-  | PropertyType.UniqueId
-  | PropertyType.Text
-  | PropertyType.Integer
+  PropertyType.UniqueId | PropertyType.Text | PropertyType.Integer
 
 /**
  * A function that can generate a primary key for a model.

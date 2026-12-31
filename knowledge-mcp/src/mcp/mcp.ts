@@ -1,29 +1,46 @@
-import { ServerTool } from '@l4t/mcp-ai/simple-server/types.js'
-import { createSimpleServer } from '@l4t/mcp-ai/simple-server/index.js'
+import { z } from 'zod'
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import {
   createMcpResponse,
-  McpNamespace,
   nilAnnotatedFunctionToOpenApi,
 } from '@node-in-layers/mcp-server'
-import { NilAnnotatedFunction } from '@node-in-layers/core'
+import {
+  crossLayerPropsSchema,
+  NilAnnotatedFunction,
+  state,
+} from '@node-in-layers/core'
 import { JsonObj } from 'functional-models'
 import { McpMcp } from './types.js'
 
+type RegisteredTool = Readonly<{
+  name: string
+  description: string
+  execute: (
+    input: Readonly<Record<string, unknown>>
+  ) => Promise<ReturnType<typeof createMcpResponse>>
+}>
+
+const toolInputSchema = z.object({
+  args: z.record(z.string(), z.unknown()).optional(),
+  crossLayerProps: crossLayerPropsSchema.optional(),
+})
+
 export const create = (): McpMcp => {
-  const tools: ServerTool[] = []
+  const tools = state<ReadonlyArray<RegisteredTool>>([])
 
   const addFeature = <TProps extends JsonObj, TOutput extends JsonObj>(
     feature: NilAnnotatedFunction<TProps, TOutput>
   ) => {
     // @ts-ignore
     const openapi = nilAnnotatedFunctionToOpenApi(feature.name, feature)
-    const tool: ServerTool = {
+    const tool: RegisteredTool = {
       name: feature.functionName,
       description: openapi.description || 'MCP function',
-      inputSchema: openapi.input as any,
-      outputSchema: openapi.output as any,
-      execute: async (input: any) => {
-        const r = await feature(input)
+      execute: async (input: Readonly<Record<string, unknown>>) => {
+        const args = (input.args ?? {}) as TProps
+        const crossLayerProps = input.crossLayerProps as any
+        const r = await feature(args, crossLayerProps)
         // @ts-ignore
         if (!r) {
           return createMcpResponse(null)
@@ -32,21 +49,28 @@ export const create = (): McpMcp => {
         return createMcpResponse(r)
       },
     }
-    tools.push(tool)
+    const existing = tools.get().instance() ?? []
+    tools.set(existing.concat([tool]))
   }
 
   const start = async () => {
-    const server = createSimpleServer({
+    const server = new McpServer({
       name: '@functional-models/knowledge-mcp',
       version: '1.0.0',
-      tools,
-      server: {
-        connection: {
-          type: 'cli',
-        },
-      },
     })
-    await server.start()
+    const registered = tools.get().instance() ?? []
+    registered.map(tool =>
+      server.registerTool(
+        tool.name,
+        {
+          description: tool.description,
+          inputSchema: toolInputSchema,
+        },
+        tool.execute
+      )
+    )
+    const transport = new StdioServerTransport()
+    await server.connect(transport)
   }
 
   return {
